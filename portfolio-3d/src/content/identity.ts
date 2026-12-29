@@ -1,20 +1,16 @@
 /**
  * The page's content, and the structure the nav navigates.
  *
- * Everything a content change touches lives here. The sections own placement —
- * which corner an ornament sits in, which diagram a card draws, how the marks
- * split across the two marquee rows — and this module owns what is placed.
+ * Everything a content change touches lives here. The sections own placement
+ * and this module owns what is placed. The three featured systems are data of
+ * their own, in `systems.ts`.
  *
  * Art is imported rather than linked. Reskin vendors every asset into the app,
- * so the built page makes no runtime request to a third-party host; the imports
- * also mean a missing file fails the build rather than the page.
+ * so the page fetches no image from a third party (its fonts still come from
+ * Google); the imports also mean a missing file fails the build rather than the page.
  */
 
-import group from '../assets/about/group.png'
-import lego from '../assets/about/lego.png'
-import moon from '../assets/about/moon.png'
-import object from '../assets/about/object.png'
-import portraitImage from '../assets/portrait.png'
+import portraitImage from '../assets/hero/head.webp'
 import astro from '../assets/marks/astro.svg'
 import docker from '../assets/marks/docker.svg'
 import expo from '../assets/marks/expo.svg'
@@ -55,13 +51,14 @@ export const sectionIds = {
   about: 'about',
   capabilities: 'capabilities',
   projects: 'projects',
+  experience: 'experience',
   contact: 'contact',
 } as const
 
 /**
- * The hero nav, in the order it reads across the page.
+ * The page nav, in the order it reads across the bar.
  *
- * Four items, as the design distributes across the full width. `Price` is gone:
+ * Four items. The supplied design's `Price` is gone:
  * it presupposed the freelance sales the supplied design was built around, and
  * this is not a shopfront. Contact takes the fourth slot now that there is a
  * section for it to reach.
@@ -76,19 +73,75 @@ export const navItems = [
   { label: 'Contact', target: sectionIds.contact },
 ] as const
 
+/** Published once here: the contact section, the nav and the hero badge all give it out. */
+const email = 'adibahsanchowdhury@gmail.com'
+
+/**
+ * The hero's words. The headline and its reveal are the approved copy; what the
+ * face does while they are up is `lib/hero/acting.ts`.
+ */
 export const hero = {
+  headline: ['AI writes the code.', 'I take the blame.'],
+  tagline: 'Tech Lead at hSenid Mobile, building AI agents that mostly behave.',
+  /** The headline once the hat and glasses are off. */
+  reveal: ["That's me.", 'The human in the loop.'],
   /**
-   * The owner's full name, and the whole of the headline. The supplied design
-   * put a greeting here sized to a twelve-character line; a name is the one
-   * thing a hiring manager must not have to look for, so it takes the line
-   * outright and the section rescales the type to span the width.
+   * The name, handwritten beside the face. The headline no longer carries it, so
+   * this is where a visitor finds it: it stays on every screen size, and only
+   * the aside is dropped on narrow ones.
    */
-  heading: 'Adib Ahsan Chowdhury',
-  tagline: 'Tech lead building production retrieval and multi-agent systems',
+  name: 'Adib Chowdhury',
+  nameAside: "if we're being formal",
   portrait: {
     src: portraitImage,
-    alt: 'Adib Ahsan Chowdhury',
+    alt: 'Dotted portrait of Adib Chowdhury with curly hair and round glasses. The eyes react as you scroll.',
   },
+  /**
+   * Lines knitted into the hat, a row per string. Clicking the hat goes to the
+   * next. The knit font has no J, V, Z, hyphen, or digit but 3; the contract
+   * test catches a line it cannot knit.
+   */
+  hatLines: [
+    ['WE NEED', 'MORE TOKENS'],
+    ["YOU'RE", 'ABSOLUTELY RIGHT!'],
+    ['ULTRATHINK'],
+    ['WORKS ON', 'MY HEAD'],
+    ['CONTEXT LEFT: 3%', 'PLEASE BE BRIEF'],
+    ['ESC TO', 'INTERRUPT'],
+    ['I SEE THE ISSUE', 'NOW'],
+    ['PROD IS FINE', 'PROBABLY'],
+    ['LGTM', "(DIDN'T READ IT)"],
+  ],
+  /** What the badge says, and the note under it. Clicking goes to the next. */
+  badgeLines: [
+    { text: "Hi, I'm Adib", note: '' },
+    { text: 'Great question!', note: 'I have no idea' },
+    { text: 'All tests pass.', note: 'I deleted the tests' },
+    { text: 'I found the root cause.', note: 'fourth time today' },
+    { text: "It's a one-line fix.", note: '412 files changed' },
+    { text: 'Usage limit reached.', note: 'resets at 3am' },
+    { text: "Fine. Let's talk →", note: 'click to copy my email' },
+    /** Copies the address on the way in. */
+    { text: 'Email copied ✓', note: email, copies: true },
+  ],
+  /**
+   * What it is thinking, by scroll progress through the hero (0 to 1), on the
+   * same scale as the expressions they go with. `working` puts a spinner first.
+   */
+  thoughts: [
+    { from: 0.325, to: 0.4, text: 'Context lost. Glasses too.', working: false },
+    { from: 0.5, to: 0.625, text: 'Discombobulating…', working: true },
+    { from: 0.64, to: 0.705, text: 'git blame says… me.', working: false },
+    { from: 0.712, to: 0.762, text: 'Works on my machine.', working: false },
+    { from: 0.785, to: 0.845, text: 'Compacting conversation…', working: true },
+  ],
+  /** Drifting out from behind the head: the vocabulary of the work below it. */
+  terms: [
+    'top_k', 'rerank()', '{ }', '</>', 'embed()', 'git push', '=>', '.tsx', '.py', '200 OK',
+    'recall@10', '~/', 'p95', 'cosine', 'traces', 'await', 'retry(3)', 'tool_call', 'SELECT *',
+    'Σ', 'ADR-0004', 'docker compose up', '◇', '✦', '○', 'fan-out', 'eval gate', '429', '∆',
+    'LGTM', 'max_tokens',
+  ],
 } as const
 
 /**
@@ -124,28 +177,38 @@ export const marqueeMarks = [
 ] as const
 
 /**
- * The about section's copy and its four pieces of decorative art. The corners
- * they sit in and the edges they arrive from are the section's business.
+ * The about section, read as `git blame`: who wrote each line, and why.
  *
- * The art is the supplied design's, vendored: Reskin changes what the forms
- * carry, not what they look like, and these four carry nothing but shape.
+ * The headline says who takes the blame, so this is the file it is recorded in.
+ * `struck` is a line the next one corrects.
  */
 export const about = {
-  heading: 'About me',
-  paragraph:
-    "I'm a tech lead building retrieval and agent systems in production. I care about the practice around them — evaluation gates, tracing, decisions written down — as much as the capability itself.",
-  ornaments: { moon, object, lego, group },
+  heading: 'git blame about-me.md',
+  lines: [
+    { by: 'Adib', why: 'initial commit', text: "I'm a tech lead in Dhaka.", struck: false },
+    {
+      by: 'Adib',
+      why: 'add the day job',
+      text: 'I build retrieval and agent systems that run in production.',
+      struck: false,
+    },
+    { by: 'AI', why: 'suggested change', text: 'They are never wrong.', struck: true },
+    { by: 'Adib', why: 'fix: accuracy', text: 'They get tested before you see them.', struck: false },
+    {
+      by: 'Adib',
+      why: 'docs: priorities',
+      text: 'I care about the evals, the tracing and the written decisions as much as the model.',
+      struck: false,
+    },
+  ],
 } as const
 
 /**
- * The inverted panel's five rows: capabilities held, not services sold.
+ * The five capabilities, presented as the checks on a pull request: each goes
+ * green as it is read, and the merge button at the end is the contact link.
  *
- * The supplied design put a freelancer's price list here. The rows below say
- * what he can be handed rather than what he will invoice for, which is the one
- * question the panel's shape is actually good at answering.
- *
- * The displayed ordinal is not stored: it is the row's position, so a row can
- * be added, dropped or reordered without renumbering the list by hand.
+ * `check` is the name the row carries in the list of checks. What each one
+ * draws beside its copy is the section's business.
  */
 export const capabilities = {
   /**
@@ -156,29 +219,37 @@ export const capabilities = {
    * security-review pass. "Rolled out" and "added" are load-bearing; do not
    * promote them to "wrote" or "designed".
    */
-  heading: 'Capabilities',
+  heading: ['Five checks,', 'all green.'],
+  request: 'Add Adib to your team',
+  branch: { from: 'adib/dhaka', to: 'your-team/main' },
+  merge: 'Merge Adib',
   items: [
     {
+      check: 'retrieval',
       name: 'Retrieval systems',
       description:
-        'Hybrid dense and sparse retrieval over a vector store, a cross-encoder reranking pass, and a query-understanding layer that splits one question into the separate constraints it actually contains.',
+        'Hybrid dense and sparse retrieval over a vector store, a reranking pass, and a query-understanding layer that splits one question into the separate constraints it actually contains.',
     },
     {
+      check: 'agents',
       name: 'Agent orchestration',
       description:
         'Multi-agent systems that hold multi-turn state, fan work out to subagents rather than answering everything in one pass, and join a shared workspace as members alongside the people in it.',
     },
     {
+      check: 'evals',
       name: 'Evaluation and tracing',
       description:
-        'Eval harnesses over a fixed reference set, gated before release, with tracing on every model call — so a change can be shown to have helped rather than assumed to have.',
+        'An eval harness over a fixed reference set, gated before release, with tracing on every model call, so a change can be shown to have helped rather than assumed to have.',
     },
     {
+      check: 'product',
       name: 'Product engineering',
       description:
-        'Full-stack delivery across web, mobile and backend: TypeScript and Python in front, Postgres and the JVM behind, containers and CI underneath, shipped to real users since 2019.',
+        'Full-stack delivery across web, mobile and backend: TypeScript in front, Python and the JVM behind, containers and CI underneath, shipped to real users since 2019.',
     },
     {
+      check: 'leadership',
       name: 'Technical leadership',
       description:
         'Architecture and code review across five products and fifteen engineers, with decisions recorded as ADRs, agentic-coding standards rolled out across the main product, and a security-review pass added over them.',
@@ -186,60 +257,22 @@ export const capabilities = {
   ],
 } as const
 
-/**
- * The three projects the cards stack through. As with the capabilities, the
- * drawn ordinal is derived from the card's position rather than stored.
- *
- * `stack` takes the slot the supplied design used for a client-or-personal
- * label. A freelancer's visitor wants to know who paid; this one wants to know
- * what it runs on, and that is the same small line doing a more useful job.
- *
- * `diagrams` names what each of the card's three slots draws — content, so it
- * lives here. Which component draws it is presentation and lives in the section,
- * the way ornament placement lives in `AboutSection`. The contract test holds
- * the two counts equal, so a fourth caption cannot appear without a fourth
- * drawing.
- *
- * All three are private, which is why each carries a `status` rather than a
- * link: a button promising a destination it does not have is worse than none.
- */
+/** The featured work. The three systems themselves are `systems.ts`. */
 export const projects = {
-  /**
-   * Plural. The supplied design's singular "Project" was carried deliberately
-   * through Design Fidelity and this module used to say so; that was true of a
-   * one-off shopfront and is not true of three.
-   */
-  heading: 'Projects',
-  items: [
-    {
-      name: 'Restaurant Discovery Agent',
-      stack: ['FastAPI', 'LangGraph', 'Qdrant', 'Python'],
-      status: 'Private — hSenid Mobile',
-      diagrams: ['Retrieval pipeline', 'Query understanding', 'Evaluation gate'],
-    },
-    {
-      name: 'Multi-Agent Orchestration',
-      stack: ['Hermes A2A', 'Buzz', 'Agent Client Protocol', 'TypeScript'],
-      status: 'Private repositories',
-      diagrams: ['Workspace membership', 'Research fan-out', 'Protocol shim'],
-    },
-    {
-      name: 'zeroClaw Infrastructure Agent',
-      stack: ['Python', 'Docker', 'Telegram', 'Compose'],
-      status: 'Private repository',
-      diagrams: ['Phased-trust split', 'Read-only surface', 'Approval path'],
-    },
-  ],
+  heading: ['Three systems,', 'drawn as they work.'],
+  intro: 'The code is private, so here is the architecture instead.',
 } as const
 
 /**
- * The rest of the work, as a compact list below the stack.
+ * The rest of the work, as a compact list below the systems.
  *
  * `href` is null where a project has no public destination, which is most of
  * them: a live link is offered when one exists and nothing is drawn when one
  * does not. The contract test's field sweep names the fields the list reads and
  * leaves `href` out on those grounds.
  */
+export const otherProjectsHeading = ['Side branches,', 'some of them merged.'] as const
+
 export const otherProjects = [
   {
     name: 'Get It.',
@@ -249,7 +282,7 @@ export const otherProjects = [
   },
   {
     name: 'Stacksmith',
-    note: 'One sentence in, a provisioned architecture plan for the Stripe Projects CLI out — providers, reasoning, commands and an environment map. Stripe Dhaka 2026.',
+    note: 'One sentence in, a provisioned architecture plan for the Stripe Projects CLI out: providers, reasoning, commands and an environment map. Stripe Dhaka 2026.',
     stack: ['Next.js', 'OpenRouter', 'Supabase'],
     href: 'https://stacksmith-seven.vercel.app',
   },
@@ -262,7 +295,7 @@ export const otherProjects = [
   {
     name: 'Engineering Delivery Analytics',
     note: 'A read-only pipeline over self-hosted GitLab computing five delivery metrics, each sliced before and after AI adoption, labelling its own confidence per metric.',
-    stack: ['Python', 'GitLab API'],
+    stack: ['GitLab API'],
     href: null,
   },
   {
@@ -273,11 +306,59 @@ export const otherProjects = [
   },
   {
     name: 'AI Learning Harness',
-    note: 'Gives a static teaching methodology the two things it lacks — a clock and somewhere to record a result — through spaced-repetition scheduling over an LLM harness.',
+    note: 'Gives a static teaching methodology the two things it lacks, a clock and somewhere to record a result, through spaced-repetition scheduling over an LLM harness.',
     stack: ['Astro', 'SQLite'],
     href: null,
   },
 ] as const
+
+/**
+ * Work history and education, newest first, read as a `git log`.
+ *
+ * From the owner's CV and role document, using only what they agree on. The
+ * percentages in the CV are self-reported and are left there.
+ */
+export const experience = {
+  heading: ['Seven years,', 'one promotion at a time.'],
+  entries: [
+    {
+      when: 'Apr 2026 to now',
+      role: 'Tech Lead',
+      place: 'hSenid Mobile, Dhaka',
+      text: 'Architecture and code review across five products and fifteen engineers. Shipped the restaurant discovery agent and the two agent orchestrations above.',
+    },
+    {
+      when: 'Apr 2024 to Mar 2026',
+      role: 'Associate Tech Lead',
+      place: 'hSenid Mobile, Dhaka',
+      text: 'Led the move from a Kotlin and Spring Boot monolith to a TypeScript monorepo, and relaunched the AppiGo Rush app on both stores after a two-year break.',
+    },
+    {
+      when: 'Nov 2022 to Apr 2024',
+      role: 'Senior Software Engineer',
+      place: 'hSenid Mobile, remote',
+      text: 'Led the AppiGo Retailer team, architected its OAuth2 identity provider, and added recurring payments to the payment gateway.',
+    },
+    {
+      when: 'Apr 2021 to Oct 2022',
+      role: 'Software Engineer',
+      place: 'hSenid Mobile, remote',
+      text: 'Built the AppiGo delivery system: Kotlin services that handle concurrent orders, and the rider app for Android and iOS.',
+    },
+    {
+      when: 'Apr 2019 to Mar 2021',
+      role: 'Junior, then Associate Software Engineer',
+      place: 'hSenid Mobile',
+      text: 'Where it started: Kotlin, Java and Spring Boot backends for retail and payments.',
+    },
+    {
+      when: 'Jan 2015 to Dec 2018',
+      role: 'BSc in Computer Science and Engineering',
+      place: 'Islamic University of Technology, Gazipur',
+      text: 'With an internship at Samsung R&D Institute Bangladesh in 2017, building native Android prototypes.',
+    },
+  ],
+} as const
 
 /**
  * The closing section: how to reach him, and the form that does it.
@@ -290,9 +371,13 @@ export const otherProjects = [
  * and the Live Portfolio's habit of doing so is not carried over.
  */
 export const contact = {
-  heading: 'Contact',
-  intro: 'Looking for applied AI work where reliability gets as much attention as capability. If that is the shape of your team, say hello.',
-  email: 'adibahsanchowdhury@gmail.com',
+  heading: ['Say hello.', 'A human replies.'],
+  intro:
+    'Looking for applied AI work where reliability gets as much attention as capability. If that is the shape of your team, write to me.',
+  /** Knitted into the hat of the face over the form. Same font as `hero.hatLines`. */
+  hat: ['A HUMAN', 'WILL REPLY'],
+  footer: 'Written by AI. Blame Adib.',
+  email,
   formEndpoint: 'https://formspree.io/f/mzbnekdk',
   resume: {
     label: 'Résumé',

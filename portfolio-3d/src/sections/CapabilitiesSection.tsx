@@ -1,84 +1,114 @@
-import { FadeIn } from '../components/FadeIn'
+import { useInView } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+import { visuals } from '../components/capabilities/visuals'
 import { SectionHeading } from '../components/SectionHeading'
 import { capabilities, sectionIds } from '../content/identity'
 
-/** Seconds each row waits behind the one above it. */
-const STAGGER = 0.1
+type Capability = (typeof capabilities.items)[number]
+
+/** A check's state: a ring while it waits, a tick once it has passed. */
+function CheckMark({ passed }: { passed: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink transition-[background-color,scale] duration-300 ${
+        passed ? 'scale-100 bg-lime' : 'scale-90 border-dashed bg-paper'
+      }`}
+    >
+      <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.6">
+        <path
+          d="M3 8.5 6.5 12 13 4.5"
+          strokeDasharray="16"
+          strokeDashoffset={passed ? 0 : 16}
+          className="transition-[stroke-dashoffset] delay-100 duration-300"
+        />
+      </svg>
+    </span>
+  )
+}
+
+interface CheckProps {
+  capability: Capability
+  onPass: (check: string) => void
+}
+
+/** One capability: it passes when its middle has been read, and stays passed. */
+function Check({ capability: { check, name, description }, onPass }: CheckProps) {
+  const row = useRef<HTMLLIElement>(null)
+  const passed = useInView(row, { once: true, margin: '0px 0px -35% 0px', amount: 0.4 })
+  const Visual = visuals[check]
+
+  useEffect(() => {
+    if (passed) onPass(check)
+  }, [passed, check, onPass])
+
+  return (
+    <li
+      ref={row}
+      className="grid grid-cols-[minmax(0,1fr)] gap-6 border-t-2 border-ink p-5 sm:p-8 lg:grid-cols-[1fr_minmax(0,440px)] lg:items-center lg:gap-12"
+    >
+      <div className="flex gap-4 sm:gap-5">
+        <CheckMark passed={passed} />
+        <div>
+          <p className="font-mono text-[13px] font-medium leading-7 text-muted">
+            {check} / {passed ? 'passed' : 'running'}
+          </p>
+          <h3 className="display mt-1 text-[clamp(1.5rem,2.4vw,2.1rem)]">{name}</h3>
+          <p className="mt-3 max-w-[52ch] text-[16px] leading-relaxed text-muted">{description}</p>
+        </div>
+      </div>
+      <div aria-hidden className="dots grid min-h-[230px] place-items-center rounded-3xl p-5">
+        <Visual />
+      </div>
+    </li>
+  )
+}
 
 /**
- * The panel's one inverted surface: white ground, dark ink, and a rounded top
- * edge that lets the dark page show through above it, so the section reads as a
- * card laid over the page rather than as another band of it.
- *
- * The rows are capabilities held rather than services sold — the supplied
- * design put a freelancer's price list in this shape, and the shape turned out
- * to be better at the other question. Nothing but the copy changed to do it.
- *
- * Everything here inherits `text-ground` from the section. `design-spec.md`
- * names #0C0C0C for the heading and the numbers and leaves the names and
- * descriptions to follow, which is what inheritance gives.
+ * What he can be handed, as a pull request to the reader's team. The checks pass
+ * as they are read, and merging it is getting in touch.
  */
 export function CapabilitiesSection() {
+  const [passed, setPassed] = useState<ReadonlySet<string>>(new Set())
+  const pass = useCallback((check: string) => setPassed((all) => new Set(all).add(check)), [])
+  const total = capabilities.items.length
+  const green = passed.size === total
+
   return (
-    <section
-      id={sectionIds.capabilities}
-      className="rounded-t-[40px] bg-white px-5 py-20 text-ground sm:rounded-t-[50px] sm:px-8 sm:py-24 md:rounded-t-[60px] md:px-10 md:py-32"
-    >
-      {/* No gradient here: on the inverted panel the heading takes the ink
-          colour the section already carries. */}
-      <SectionHeading className="mb-16 sm:mb-20 md:mb-28">{capabilities.heading}</SectionHeading>
+    <section id={sectionIds.capabilities} className="mx-auto max-w-[1240px] px-4 pt-28 sm:px-10 md:pt-40">
+      <SectionHeading className="text-center">{capabilities.heading}</SectionHeading>
 
-      {/*
-        `divide-y` rules between the rows rather than around them, which is what
-        "separated by" asks for: four hairlines for five rows, and none against
-        the heading above or the page below.
+      <article className="plate mt-12 overflow-clip rounded-[28px] md:mt-16 md:rounded-[36px]">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 p-5 sm:p-8">
+          <span className="rounded-full border-2 border-ink bg-lime px-3 py-1 text-sm font-semibold">
+            Open
+          </span>
+          <p className="font-display text-xl font-bold tracking-tight">{capabilities.request}</p>
+          <p className="font-mono text-[13px] font-medium text-muted md:ml-auto">
+            {capabilities.branch.from} <span aria-label="into">→</span> {capabilities.branch.to}
+          </p>
+        </header>
 
-        The colour is the ground at 15%, which resolves to the rgba() the design
-        gives — one token rather than a second literal to keep in step with it.
-      */}
-      <ol className="mx-auto max-w-5xl divide-y divide-ground/15">
-        {capabilities.items.map(({ name, description }, index) => (
-          // The row is the FadeIn, so the rule above it arrives with it rather
-          // than ruling off a row that has not turned up yet.
-          <FadeIn
-            key={name}
-            as="li"
-            delay={index * STAGGER}
-            className="flex items-center gap-5 py-8 sm:gap-8 sm:py-10 md:gap-10 md:py-12"
+        <ul>
+          {capabilities.items.map((capability) => (
+            <Check key={capability.check} capability={capability} onPass={pass} />
+          ))}
+        </ul>
+
+        <footer className="flex flex-wrap items-center justify-between gap-5 border-t-2 border-ink bg-mist p-5 sm:p-8">
+          <p className="flex items-center gap-4 font-semibold">
+            <CheckMark passed={green} />
+            {green ? 'All checks have passed' : `${passed.size} of ${total} checks passed`}
+          </p>
+          <a
+            href={`#${sectionIds.contact}`}
+            className={`pill !h-12 !px-7 ${green ? '!bg-lime' : ''}`}
           >
-            {/*
-              Ordinal, not content: derived from position and zero-padded.
-
-              An ordered list, so the numbering is carried by the markup rather
-              than by five spans — which is why the drawn one is `aria-hidden`
-              and why it can be derived at all. `shrink-0` keeps the number at
-              its clamped size instead of letting the copy squeeze it.
-            */}
-            <span
-              aria-hidden
-              className="shrink-0 font-black"
-              style={{ fontSize: 'clamp(3rem, 10vw, 140px)' }}
-            >
-              {String(index + 1).padStart(2, '0')}
-            </span>
-
-            <div className="flex flex-col">
-              <h3
-                className="font-medium uppercase"
-                style={{ fontSize: 'clamp(1rem, 2.2vw, 2.1rem)' }}
-              >
-                {name}
-              </h3>
-              <p
-                className="max-w-2xl font-light leading-relaxed opacity-60"
-                style={{ fontSize: 'clamp(0.85rem, 1.6vw, 1.25rem)' }}
-              >
-                {description}
-              </p>
-            </div>
-          </FadeIn>
-        ))}
-      </ol>
+            {capabilities.merge}
+          </a>
+        </footer>
+      </article>
     </section>
   )
 }

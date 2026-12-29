@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import { isWellFormedAddress } from '../lib/contactForm'
-import { projectDiagrams } from '../sections/ProjectsSection'
+import { unknittable } from '../lib/hero/knit'
 import * as identity from './identity'
+import { systems, type Box } from './systems'
 
 /**
  * The content contract: assertions over the identity module as data, with
@@ -24,11 +25,11 @@ const {
   about,
   capabilities,
   contact,
+  experience,
   hero,
   marqueeMarks,
   navItems,
   otherProjects,
-  projects,
   sectionIds,
 } = identity
 
@@ -148,7 +149,7 @@ describe('the Placeholder Identity', () => {
     // than authored copy, and a few hundred characters of SVG path data is a
     // standing chance of a false positive on any short word. The host sweep
     // below still reads them, where `includes` cannot misfire.
-    const authored = strings(identity).filter((value) => !value.startsWith('data:'))
+    const authored = strings({ identity, systems }).filter((value) => !value.startsWith('data:'))
 
     expect(authored.filter((value) => PLACEHOLDER_NAME.test(value))).toEqual([])
   })
@@ -166,7 +167,7 @@ describe('the Placeholder Identity', () => {
   })
 
   it('leaves none of the supplied design image hosts', () => {
-    const all = strings(identity)
+    const all = strings({ identity, systems })
 
     expect(SUPPLIED_HOSTS.filter((host) => all.some((value) => value.includes(host)))).toEqual([])
   })
@@ -180,7 +181,6 @@ describe('the art', () => {
    */
   const sources: readonly string[] = [
     hero.portrait.src,
-    ...Object.values(about.ornaments),
     ...marqueeMarks.map((mark) => mark.src),
   ]
 
@@ -197,24 +197,70 @@ describe('the nav', () => {
   })
 })
 
+describe('the hero', () => {
+  it('only puts lines on the hat that the knit font has letters for', () => {
+    const missing = [...hero.hatLines, contact.hat].flat().filter((row) => unknittable(row).length > 0)
+
+    expect(missing).toEqual([])
+  })
+
+  it('gives each thought its own stretch of the scroll', () => {
+    const clashes = hero.thoughts.filter(({ from, to }, index) => {
+      const next = hero.thoughts[index + 1]
+      return from >= to || from < 0 || to > 1 || (next !== undefined && next.from < to)
+    })
+
+    expect(clashes).toEqual([])
+  })
+})
+
 describe('external links', () => {
   it('are well-formed absolute URLs', () => {
-    const outward = strings(identity).filter((value) => OUTWARD.test(value))
+    const outward = strings({ identity, systems }).filter((value) => OUTWARD.test(value))
 
     expect(outward.filter((link) => !isAbsoluteUrl(link))).toEqual([])
   })
 })
 
-describe('the featured projects', () => {
-  it('each declare exactly as many diagrams as their card draws', () => {
-    // The captions are content and live in the identity module; the drawings
-    // are presentation and live in the section. This is the seam between them:
-    // a fourth caption cannot appear without a fourth drawing, or the reverse.
-    const mismatched = projects.items.filter(
-      (project) => project.diagrams.length !== projectDiagrams[project.name]?.length,
+describe('the featured systems', () => {
+  it('only draw lines between boxes that are there at the time', () => {
+    const loose = systems.flatMap((system) =>
+      system.edges.filter((edge) =>
+        [edge.from, edge.to].some(
+          (id) => !system.nodes.find((node) => node.id === id)?.at[edge.step],
+        ),
+      ),
     )
 
-    expect(mismatched.map((project) => project.name)).toEqual([])
+    expect(loose).toEqual([])
+  })
+
+  it('show the same boxes on a narrow screen as on the board', () => {
+    // Containers are left out: a column of boxes has nothing to draw them round.
+    // So is what sits inside a group the column shows as one box.
+    const containers = ['frame', 'group', 'wall']
+    const differences = systems.flatMap((system) =>
+      system.steps.flatMap((step, index) => {
+        const flow = step.flow.flat().filter((id) => !id.startsWith('-'))
+        const unknown = flow.filter((id) => !system.nodes.find((node) => node.id === id)?.at[index])
+        const groups = system.nodes
+          .filter((node) => node.kind === 'group' && flow.includes(node.id))
+          .flatMap((node) => node.at[index] ?? [])
+        const grouped = ([x, y, w, h]: Box) =>
+          groups.length > 0 &&
+          x >= groups[0] && y >= groups[1] &&
+          x + w <= groups[0] + groups[2] && y + h <= groups[1] + groups[3]
+        const missing = system.nodes.filter((node) => {
+          const box = node.at[index]
+          return (
+            box && !flow.includes(node.id) && !containers.includes(node.kind ?? '') && !grouped(box)
+          )
+        })
+        return [...unknown, ...missing.map((node) => `${system.name} ${step.name}: ${node.id}`)]
+      }),
+    )
+
+    expect(differences).toEqual([])
   })
 })
 
@@ -227,22 +273,26 @@ describe('the entries the sections iterate', () => {
     expect(incomplete(marqueeMarks, ['name', 'src'])).toEqual([])
   })
 
-  it('give every about ornament a source', () => {
-    expect(Object.entries(about.ornaments).filter(([, src]) => !filled(src))).toEqual([])
+  it('give every line of the about section an author, a reason and its text', () => {
+    expect(incomplete(about.lines, ['by', 'why', 'text'])).toEqual([])
   })
 
   it('give every capability a name and a description', () => {
     expect(incomplete(capabilities.items, ['name', 'description'])).toEqual([])
   })
 
-  it('give every featured project a name, a stack, a status and its diagrams', () => {
-    expect(incomplete(projects.items, ['name', 'stack', 'status', 'diagrams'])).toEqual([])
+  it('give every featured system a name, a stack, a status and its proof', () => {
+    expect(incomplete(systems, ['name', 'stack', 'status', 'proof'])).toEqual([])
   })
 
   it('give every other project a name, a note and a stack', () => {
     // `href` is left out on purpose: most of these are private and carry none,
     // which the list renders as nothing rather than as a dead link.
     expect(incomplete(otherProjects, ['name', 'note', 'stack'])).toEqual([])
+  })
+
+  it('give every entry in the work history a date, a role, a place and its text', () => {
+    expect(incomplete(experience.entries, ['when', 'role', 'place', 'text'])).toEqual([])
   })
 
   it('publish an address the form would accept from a visitor', () => {

@@ -3,22 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
-    <!-- Painted before the bundled stylesheet loads, so no light frame precedes
-         first paint. Must track colors.ground in tailwind.config.js. -->
+    <meta name="color-scheme" content="light" />
+    <!-- Painted before the bundled stylesheet loads, so no other colour precedes
+         first paint. Must track colors.paper in tailwind.config.js. -->
     <style>
       html,
       body {
-        background: #0c0c0c;
+        background: #ffffff;
       }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Inter:wght@300..700&family=JetBrains+Mono:wght@500;600&family=Reenie+Beanie&display=swap"
       rel="stylesheet"
     />
-    <title>Adib Ahsan Chowdhury — Tech Lead, applied AI</title>
+    <title>Adib Ahsan Chowdhury, Tech Lead in applied AI</title>
+    <meta
+      name="description"
+      content="Tech Lead at hSenid Mobile in Dhaka, building retrieval and agent systems that run in production. AI writes the code. I take the blame."
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Adib Ahsan Chowdhury, Tech Lead in applied AI" />
+    <meta property="og:description" content="AI writes the code. I take the blame." />
+    <meta property="og:url" content="https://adibahsan.dev/" />
+    <meta property="og:image" content="https://adibahsan.dev/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

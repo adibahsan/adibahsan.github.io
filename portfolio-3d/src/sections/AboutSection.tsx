@@ -1,91 +1,85 @@
-import { AnimatedText } from '../components/AnimatedText'
-import { ContactButton } from '../components/ContactButton'
-import { FadeIn } from '../components/FadeIn'
-import { SectionHeading } from '../components/SectionHeading'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { useRef } from 'react'
+
 import { about, sectionIds } from '../content/identity'
 
-/** How far off to the side a piece of art starts, in px. */
-const DRIFT = 80
+type Line = (typeof about.lines)[number]
 
-interface Ornament {
-  src: string
-  /** Corner, size and inset — everything that places it on the page. */
-  className: string
-  delay: number
-  /** Negative comes in from the left edge, positive from the right. */
-  x: number
+/** Each line lights up while it climbs from low on the screen to just past the middle. */
+const PASS: ['start 0.92', 'start 0.55'] = ['start 0.92', 'start 0.55']
+
+/**
+ * One blamed line. The words brighten with the scroll; a struck one is then
+ * crossed out, just before the line that corrects it arrives.
+ */
+function BlameLine({ line, number }: { line: Line; number: number }) {
+  const row = useRef<HTMLLIElement>(null)
+  const still = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: row, offset: PASS })
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [0.18, line.struck ? 0.6 : 1])
+  const strike = useTransform(scrollYProgress, [0.6, 1], ['0% 100%', '100% 100%'])
+  const byAI = line.by === 'AI'
+  const Text = line.struck ? 'del' : 'span'
+
+  return (
+    <li
+      ref={row}
+      className="grid gap-x-8 gap-y-3 border-t border-white/15 py-7 md:grid-cols-[250px_1fr] md:py-9"
+    >
+      <p className="flex items-center gap-3 self-start font-mono text-[13px] font-medium text-white/60 md:pt-3">
+        <span aria-hidden className="w-4 text-right text-white/40">
+          {number}
+        </span>
+        <span
+          className={`rounded-full border-2 px-2.5 py-0.5 ${
+            byAI ? 'border-dashed border-white/50 text-white' : 'border-white bg-white text-ink'
+          }`}
+        >
+          {line.by}
+        </span>
+        {line.why}
+      </p>
+      <motion.p
+        className="display text-[clamp(1.75rem,4.3vw,3.75rem)] text-white"
+        style={{ opacity: still ? (line.struck ? 0.6 : 1) : opacity }}
+      >
+        <Text className="no-underline">
+          {/* Drawn rather than `line-through`, so it can cross the words out in order. */}
+          <motion.span
+            className="bg-no-repeat"
+            style={
+              line.struck
+                ? {
+                    backgroundImage:
+                      'linear-gradient(transparent 54%, #fff 54%, #fff 61%, transparent 61%)',
+                    backgroundSize: still ? '100% 100%' : strike,
+                  }
+                : undefined
+            }
+          >
+            {line.text}
+          </motion.span>
+        </Text>
+      </motion.p>
+    </li>
+  )
 }
 
-/**
- * The four pieces of decorative art, each entering from whichever page edge it
- * sits nearest and arriving in the order the design lists them.
- */
-const ornaments: readonly Ornament[] = [
-  {
-    src: about.ornaments.moon,
-    className: 'left-[1%] top-[4%] w-[120px] sm:left-[2%] sm:w-[160px] md:left-[4%] md:w-[210px]',
-    delay: 0.1,
-    x: -DRIFT,
-  },
-  {
-    src: about.ornaments.lego,
-    className:
-      'right-[1%] top-[4%] w-[120px] sm:right-[2%] sm:w-[160px] md:right-[4%] md:w-[210px]',
-    delay: 0.15,
-    x: DRIFT,
-  },
-  {
-    src: about.ornaments.object,
-    className:
-      'bottom-[8%] left-[3%] w-[100px] sm:left-[6%] sm:w-[140px] md:left-[10%] md:w-[180px]',
-    delay: 0.25,
-    x: -DRIFT,
-  },
-  {
-    src: about.ornaments.group,
-    className:
-      'bottom-[8%] right-[3%] w-[130px] sm:right-[6%] sm:w-[170px] md:right-[10%] md:w-[220px]',
-    delay: 0.3,
-    x: DRIFT,
-  },
-]
-
-/**
- * The about screen: four pieces of art slide in from the page edges to frame a
- * gradient heading, and the paragraph beneath lights up character by character
- * as the reader scrolls through it.
- */
+/** The bio, as the file that records who wrote it. */
 export function AboutSection() {
   return (
-    <section
-      id={sectionIds.about}
-      className="relative flex min-h-screen flex-col items-center justify-center px-5 py-20 sm:px-8 md:px-10"
-    >
-      {ornaments.map(({ src, className, delay, x }) => (
-        // The corner and the size go on the wrapper, as they do for the hero
-        // portrait: it leaves the entrance a plain slide the animation owns
-        // outright, with nothing of its own on `transform` to overwrite.
-        <FadeIn key={src} delay={delay} duration={0.9} x={x} y={0} className={`absolute ${className}`}>
-          {/* Decorative: the art carries nothing the copy beside it does not. */}
-          <img src={src} alt="" className="w-full" />
-        </FadeIn>
-      ))}
-
-      <div className="flex flex-col items-center gap-16 sm:gap-20 md:gap-24">
-        <div className="flex flex-col items-center gap-10 sm:gap-14 md:gap-16">
-          <SectionHeading className="hero-heading">{about.heading}</SectionHeading>
-
-          <AnimatedText
-            text={about.paragraph}
-            className="max-w-[560px] text-center font-medium leading-relaxed text-foreground"
-            style={{ fontSize: 'clamp(1rem, 2vw, 1.35rem)' }}
-          />
-        </div>
-
-        {/* The same destination the hero's button carries: the page has one
-            call to action, offered twice. */}
-        <ContactButton href={`#${sectionIds.contact}`} />
-      </div>
+    <section id={sectionIds.about} className="mx-auto max-w-[1240px] px-5 pt-20 sm:px-10 md:pt-28">
+      <h2 className="mb-10 flex items-center gap-3 font-mono text-[15px] font-medium text-white md:mb-14">
+        <span aria-hidden className="text-lime">
+          $
+        </span>
+        {about.heading}
+      </h2>
+      <ol className="border-b border-white/15">
+        {about.lines.map((line, index) => (
+          <BlameLine key={line.text} line={line} number={index + 1} />
+        ))}
+      </ol>
     </section>
   )
 }
