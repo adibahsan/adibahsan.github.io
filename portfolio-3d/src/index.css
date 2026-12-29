@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body,
+  #root {
+    background: theme('colors.paper');
+  }
+
+  /*
+   * What makes the nav anchors glide rather than jump. Kept here rather than in
+   * a click handler: the browser's own scrolling needs nothing held in step
+   * with the page at each tier, and it is what honours the preference below.
+   */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.brand');
+    outline-offset: 4px;
+  }
+
+  /* Headings inherit this; Tailwind's preflight sets them to font-family: inherit. */
+  body {
+    font-family: theme('fontFamily.sans');
+    color: theme('colors.ink');
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer components {
+  /* What the hero is made of, and so what the page is: white, outlined in ink, with a hard shadow. */
+  .plate {
+    @apply border-2 border-ink bg-paper text-ink;
+    box-shadow: 0 4px 0 theme('colors.ink');
+  }
+  .pill {
+    @apply plate inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold;
+    transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
+  }
+  a.pill:hover,
+  button.pill:hover:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 3px 0 theme('colors.ink');
+  }
+  a.pill:active,
+  button.pill:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 theme('colors.ink');
+  }
+  .display {
+    @apply font-display;
+    font-variation-settings: 'opsz' 36;
+    font-weight: 720;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+  /* A drawing board. */
+  .dots {
+    background-color: theme('colors.mist');
+    background-image: radial-gradient(#d5d5cf 1px, transparent 1.2px);
+    background-size: 18px 18px;
+  }
+}

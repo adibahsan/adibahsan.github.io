@@ -1,0 +1,9 @@
+/* PROTOTYPE. What the cap variation changes on top of hero.css. */
+.hero{height:480vh}
+.mini{width:52px;height:35px;margin:-3px 0 0 2px}
+.layer>canvas.eyes{inset:auto;left:26.4286%;top:53.4111%;width:44.2857%;height:15.8601%;opacity:calc(.8 + .2*var(--m,0))}
+.lens-tint{inset:58% 0 31.4%;background:linear-gradient(180deg,rgba(48,108,255,.62),rgba(84,150,255,.46) 34%,rgba(150,198,255,.32) 72%,rgba(205,228,255,.2))}
+.hit{left:15%;top:26%;width:67%;height:27%}
+.beanie>img,.eraser>img{transform-origin:48% 50%}
+@media(hover:hover){.beanie:has(.hit:hover)>img{translate:0 -1.8%;rotate:-3deg}}
+@media(max-width:760px){.hi{left:66%;top:44%}}
