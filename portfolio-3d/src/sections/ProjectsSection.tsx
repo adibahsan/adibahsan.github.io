@@ -13,7 +13,7 @@ import { useMedia } from '../lib/useMedia'
  * A row links where its project is public and says so where it is not: two thirds
  * of these are private, and a dead button would be a worse answer than the word.
  */
-function OtherProjects() {
+export function OtherProjects() {
   return (
     <div className="mx-auto max-w-[1240px] px-5 pt-28 sm:px-10 md:pt-40">
       <SectionHeading className="text-center">{otherProjectsHeading}</SectionHeading>

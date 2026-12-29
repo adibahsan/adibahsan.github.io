@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prototype": "vite --port 5199 --strictPort --open /prototype.html",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",

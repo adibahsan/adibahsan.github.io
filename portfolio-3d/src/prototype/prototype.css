@@ -1,0 +1,16 @@
+/* PROTOTYPE */
+.hero-hint { display: none; }
+.proto-cue { position: absolute; inset: auto 0 22px; z-index: 30; display: flex; justify-content: center; opacity: 0; visibility: hidden; translate: 0 14px; transition: opacity .4s, translate .6s cubic-bezier(.3,1.5,.5,1), visibility 0s .4s; }
+.proto-cue.is-shown { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+.proto-note { display: flex; align-items: center; gap: 8px; padding: 4px 14px; font: 400 34px/1 'Reenie Beanie', cursive; color: #1f3dff; rotate: -2deg; background: radial-gradient(closest-side, #fff 70%, transparent); }
+.proto-note svg { width: 32px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: proto-bob 1.6s ease-in-out infinite; }
+.proto-bob { animation: proto-bob 1.8s ease-in-out infinite; }
+@keyframes proto-bob { 50% { transform: translateY(6px); } }
+.proto-drawer { position: fixed; inset: 12px 12px 12px auto; width: min(1080px, calc(100vw - 24px)); max-width: none; height: auto; max-height: none; margin: 0; padding: 0; border: 2px solid #141414; border-radius: 32px; background: #fff; color: #141414; overflow-y: auto; overscroll-behavior: contain; animation: proto-in .6s cubic-bezier(.2,.8,.2,1); }
+.proto-drawer::backdrop { background: rgba(20,20,20,.28); animation: proto-fade .5s; cursor: pointer; }
+.proto-drawer[data-leaving] { translate: 110% 0; transition: translate .33s cubic-bezier(.5,0,.8,.4); }
+.proto-drawer[data-leaving]::backdrop { opacity: 0; transition: opacity .33s; }
+@keyframes proto-in { from { translate: 110% 0; } }
+@keyframes proto-fade { from { opacity: 0; } }
+@media (max-width: 760px) { .proto-note { font-size: 28px; } .proto-cue { bottom: 12px; } }
+@media (prefers-reduced-motion: reduce) { .proto-drawer, .proto-drawer::backdrop, .proto-bob, .proto-note svg { animation: none; } }
