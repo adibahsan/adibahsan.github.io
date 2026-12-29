@@ -31,7 +31,7 @@ export interface StageElements {
   badge: HTMLElement
   handwriting: HTMLElement
   thought: HTMLElement
-  hint: HTMLElement
+  cue: HTMLButtonElement
 }
 
 /** What clicking the hat does, in turn: a tip, then a flip. */
@@ -138,6 +138,7 @@ export function runStage(el: StageElements): () => void {
     el.stage.dataset.badge = 'on'
     if (el.stage.dataset.handwriting !== 'writing') el.stage.dataset.handwriting = 'on'
     if (hatLine < 0) knitNext()
+    el.cue.dataset.shown = ''
   }
 
   async function open() {
@@ -353,7 +354,8 @@ export function runStage(el: StageElements): () => void {
       opacity: progress(at, 0.4, 0.45) * (1 - progress(at, 0.8, 0.85)),
       transform: `translateY(${30 * (1 - progress(at, 0.4, 0.46))}px)`,
     })
-    style(el.hint, { opacity: 1 - progress(at, 0, 0.03) })
+    const cueLeft = progress(at, 0, 0.02)
+    style(el.cue, { opacity: 1 - cueLeft, visibility: cueLeft === 1 ? 'hidden' : '' })
   }
 
   // ---- Every frame, while any of the hero is on screen
@@ -438,6 +440,16 @@ export function runStage(el: StageElements): () => void {
     { signal },
   )
 
+  // As far as the hat being gone, which is what the cue promises.
+  el.cue.addEventListener(
+    'click',
+    () => {
+      const range = el.hero.offsetHeight - el.pin.offsetHeight
+      scrollTo({ top: el.hero.offsetTop + range * 0.22, behavior: still ? 'instant' : 'smooth' })
+    },
+    { signal },
+  )
+
   let trick = 0
   el.hatButton.addEventListener(
     'click',
@@ -467,6 +479,7 @@ export function runStage(el: StageElements): () => void {
     { signal },
   )
 
+  delete el.cue.dataset.shown
   Object.assign(el.stage.dataset, { waiting: '', badge: 'wait', handwriting: 'wait' })
   onScreen.observe(el.hero)
   open()

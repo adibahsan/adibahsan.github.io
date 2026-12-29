@@ -128,7 +128,13 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div ref={part('hint')} className="hero-hint" aria-hidden="true" />
+        <button ref={part('cue')} type="button" className="hero-cue">
+          {hero.scrollCue}
+          <svg viewBox="0 0 40 46" aria-hidden="true">
+            <path d="M22 3C13 14 27 22 19 40" />
+            <path d="M10 31L19 41L29 32" />
+          </svg>
+        </button>
       </div>
     </section>
   )

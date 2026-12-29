@@ -39,10 +39,10 @@
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 0 18px 0 6px;
+  gap: 7px;
+  padding: 0 17px 0 6px;
   font: 800 21px/1 'Bricolage Grotesque', system-ui, sans-serif;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.03em;
   rotate: -3deg;
   transition: rotate 0.5s var(--spring), transform 0.3s, box-shadow 0.3s;
 }
@@ -54,19 +54,6 @@
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--ink);
 }
-.site-nav-hat {
-  width: 45.5px;
-  height: 40px;
-  margin-top: -2px;
-  background: url(../assets/hero/beanie-spin.webp) 0 0 / 1600% 100%;
-  animation: site-nav-spin 5s steps(16, jump-none) infinite;
-}
-@keyframes site-nav-spin {
-  to {
-    background-position: 100% 0;
-  }
-}
-
 .site-nav-links {
   position: relative;
   display: flex;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import logo from '../assets/logo.png'
 import { contact, hero, navItems, sectionIds } from '../content/identity'
 import { copyText } from '../lib/copyText'
 import './site-nav.css'
@@ -43,8 +44,8 @@ export function SiteNav() {
   return (
     <header className={`site-nav${away ? ' is-away' : ''}`}>
       <a className="site-nav-logo" href={`#${sectionIds.hero}`} aria-label={`${hero.name}, top of page`}>
-        <i className="site-nav-hat" aria-hidden="true" />
-        AC
+        <img src={logo} alt="" width={36} height={36} />
+        {hero.firstName}
       </a>
 
       <nav className="site-nav-links" aria-label="Main" onPointerLeave={() => setMarker(null)}>

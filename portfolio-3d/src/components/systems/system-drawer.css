@@ -1,0 +1,52 @@
+.system-drawer {
+  position: fixed;
+  inset: 12px 12px 12px auto;
+  width: min(1080px, calc(100vw - 24px));
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 2px solid theme('colors.ink');
+  border-radius: 32px;
+  background: theme('colors.paper');
+  color: theme('colors.ink');
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: system-drawer-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.system-drawer::backdrop {
+  background: rgba(20, 20, 20, 0.28);
+  cursor: pointer;
+  animation: system-drawer-fade 0.5s;
+}
+.system-drawer[data-leaving] {
+  translate: 110% 0;
+  transition: translate 0.33s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+.system-drawer[data-leaving]::backdrop {
+  opacity: 0;
+  transition: opacity 0.33s;
+}
+/* Always leaves enough of the page showing to click out on. */
+@media (min-width: 760px) {
+  .system-drawer {
+    width: min(1080px, 88vw);
+  }
+}
+@keyframes system-drawer-in {
+  from {
+    translate: 110% 0;
+  }
+}
+@keyframes system-drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .system-drawer,
+  .system-drawer::backdrop {
+    animation: none;
+  }
+}

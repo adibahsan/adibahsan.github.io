@@ -83,6 +83,8 @@ const email = 'adibahsanchowdhury@gmail.com'
 export const hero = {
   headline: ['AI writes the code.', 'I take the blame.'],
   tagline: 'Tech Lead at hSenid Mobile, building AI agents that mostly behave.',
+  /** Handwritten at the foot of the screen once the opening has played. */
+  scrollCue: 'scroll, the hat comes off',
   /** The headline once the hat and glasses are off. */
   reveal: ["That's me.", 'The human in the loop.'],
   /**
@@ -91,6 +93,8 @@ export const hero = {
    * the aside is dropped on narrow ones.
    */
   name: 'Adib Chowdhury',
+  /** Beside the portrait in the nav. */
+  firstName: 'Adib',
   nameAside: "if we're being formal",
   portrait: {
     src: portraitImage,
@@ -259,8 +263,8 @@ export const capabilities = {
 
 /** The featured work. The three systems themselves are `systems.ts`. */
 export const projects = {
-  heading: ['Three systems,', 'drawn as they work.'],
-  intro: 'The code is private, so here is the architecture instead.',
+  heading: ['Selected', 'systems.'],
+  intro: 'The code is private, so here is the architecture instead. Open one.',
 } as const
 
 /**
