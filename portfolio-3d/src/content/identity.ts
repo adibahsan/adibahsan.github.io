@@ -181,38 +181,32 @@ export const marqueeMarks = [
 ] as const
 
 /**
- * The about section, read as `git blame`: who wrote each line, and why.
- *
- * The headline says who takes the blame, so this is the file it is recorded in.
- * `struck` is a line the next one corrects.
+ * The about section: the bio, as a draft the AI wrote with too much confidence.
+ * Each pair is what it claimed and what is true. Fixing one moves the blame for
+ * it to Adib, which is what the headline promised.
  */
 export const about = {
   heading: 'git blame about-me.md',
-  lines: [
-    { by: 'Adib', why: 'initial commit', text: "I'm a tech lead in Dhaka.", struck: false },
-    {
-      by: 'Adib',
-      why: 'add the day job',
-      text: 'I build retrieval and agent systems that run in production.',
-      struck: false,
-    },
-    { by: 'AI', why: 'suggested change', text: 'They are never wrong.', struck: true },
-    { by: 'Adib', why: 'fix: accuracy', text: 'They get tested before you see them.', struck: false },
-    {
-      by: 'Adib',
-      why: 'docs: priorities',
-      text: 'I care about the evals, the tracing and the written decisions as much as the model.',
-      struck: false,
-    },
+  hint: 'the AI wrote this. tap to fix it',
+  fixed: 'much better.',
+  draft: [
+    "I'm a tech lead in",
+    { ai: 'the cloud', adib: 'Dhaka' },
+    '. My agents',
+    { ai: 'never fail', adib: 'get tested first' },
+    ',',
+    { ai: 'need no humans', adib: 'answer to one' },
+    ', and',
+    { ai: 'explain themselves', adib: 'leave good notes' },
+    '.',
   ],
 } as const
 
 /**
- * The five capabilities, presented as the checks on a pull request: each goes
- * green as it is read, and the merge button at the end is the contact link.
+ * The five capabilities, as cartridges for one console.
  *
- * `check` is the name the row carries in the list of checks. What each one
- * draws beside its copy is the section's business.
+ * `short` is the skill in plain words and `description` the detail beside it.
+ * `check` picks the toy that acts it out, in `components/capabilities/toys`.
  */
 export const capabilities = {
   /**
@@ -223,38 +217,42 @@ export const capabilities = {
    * security-review pass. "Rolled out" and "added" are load-bearing; do not
    * promote them to "wrote" or "designed".
    */
-  heading: ['Five checks,', 'all green.'],
-  request: 'Add Adib to your team',
-  branch: { from: 'adib/dhaka', to: 'your-team/main' },
+  heading: ['Pick a skill.', 'Plug it in.'],
+  hint: 'each cartridge is a tiny game',
   merge: 'Merge Adib',
   items: [
     {
       check: 'retrieval',
       name: 'Retrieval systems',
+      short: 'Find the right thing.',
       description:
         'Hybrid dense and sparse retrieval over a vector store, a reranking pass, and a query-understanding layer that splits one question into the separate constraints it actually contains.',
     },
     {
       check: 'agents',
       name: 'Agent orchestration',
+      short: 'Split the work.',
       description:
         'Multi-agent systems that hold multi-turn state, fan work out to subagents rather than answering everything in one pass, and join a shared workspace as members alongside the people in it.',
     },
     {
       check: 'evals',
       name: 'Evaluation and tracing',
+      short: 'Prove it got better.',
       description:
         'An eval harness over a fixed reference set, gated before release, with tracing on every model call, so a change can be shown to have helped rather than assumed to have.',
     },
     {
       check: 'product',
       name: 'Product engineering',
+      short: 'Build the whole thing.',
       description:
         'Full-stack delivery across web, mobile and backend: TypeScript in front, Python and the JVM behind, containers and CI underneath, shipped to real users since 2019.',
     },
     {
       check: 'leadership',
       name: 'Technical leadership',
+      short: 'Keep the bar up.',
       description:
         'Architecture and code review across five products and fifteen engineers, with decisions recorded as ADRs, agentic-coding standards rolled out across the main product, and a security-review pass added over them.',
     },
@@ -317,46 +315,60 @@ export const otherProjects = [
 ] as const
 
 /**
- * Work history and education, newest first, read as a `git log`.
+ * Work history and education, newest first, climbed as a staircase. `year` and
+ * `short` are what each step says.
  *
  * From the owner's CV and role document, using only what they agree on. The
  * percentages in the CV are self-reported and are left there.
  */
 export const experience = {
-  heading: ['Seven years,', 'one promotion at a time.'],
+  heading: ['Seven years,', 'one step at a time.'],
+  hint: 'click a step, or use ← →',
   entries: [
     {
       when: 'Apr 2026 to now',
+      year: '2026',
+      short: 'Tech lead',
       role: 'Tech Lead',
       place: 'hSenid Mobile, Dhaka',
       text: 'Architecture and code review across five products and fifteen engineers. Shipped the restaurant discovery agent and the two agent orchestrations above.',
     },
     {
       when: 'Apr 2024 to Mar 2026',
+      year: '2024',
+      short: 'Associate lead',
       role: 'Associate Tech Lead',
       place: 'hSenid Mobile, Dhaka',
       text: 'Led the move from a Kotlin and Spring Boot monolith to a TypeScript monorepo, and relaunched the AppiGo Rush app on both stores after a two-year break.',
     },
     {
       when: 'Nov 2022 to Apr 2024',
+      year: '2022',
+      short: 'Senior',
       role: 'Senior Software Engineer',
       place: 'hSenid Mobile, remote',
       text: 'Led the AppiGo Retailer team, architected its OAuth2 identity provider, and added recurring payments to the payment gateway.',
     },
     {
       when: 'Apr 2021 to Oct 2022',
+      year: '2021',
+      short: 'Engineer',
       role: 'Software Engineer',
       place: 'hSenid Mobile, remote',
       text: 'Built the AppiGo delivery system: Kotlin services that handle concurrent orders, and the rider app for Android and iOS.',
     },
     {
       when: 'Apr 2019 to Mar 2021',
+      year: '2019',
+      short: 'Junior',
       role: 'Junior, then Associate Software Engineer',
       place: 'hSenid Mobile',
       text: 'Where it started: Kotlin, Java and Spring Boot backends for retail and payments.',
     },
     {
       when: 'Jan 2015 to Dec 2018',
+      year: '2015',
+      short: 'Student',
       role: 'BSc in Computer Science and Engineering',
       place: 'Islamic University of Technology, Gazipur',
       text: 'With an internship at Samsung R&D Institute Bangladesh in 2017, building native Android prototypes.',

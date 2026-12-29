@@ -273,12 +273,15 @@ describe('the entries the sections iterate', () => {
     expect(incomplete(marqueeMarks, ['name', 'src'])).toEqual([])
   })
 
-  it('give every line of the about section an author, a reason and its text', () => {
-    expect(incomplete(about.lines, ['by', 'why', 'text'])).toEqual([])
+  it('give every slip in the about draft both its versions, and they differ', () => {
+    const slips = about.draft.filter((part) => typeof part !== 'string')
+
+    expect(slips.length).toBeGreaterThan(0)
+    expect(slips.filter(({ ai, adib }) => !filled(ai) || !filled(adib) || ai === (adib as string))).toEqual([])
   })
 
-  it('give every capability a name and a description', () => {
-    expect(incomplete(capabilities.items, ['name', 'description'])).toEqual([])
+  it('give every capability a name, a short line and a description', () => {
+    expect(incomplete(capabilities.items, ['name', 'short', 'description'])).toEqual([])
   })
 
   it('give every featured system a name, a stack, a status and its proof', () => {
@@ -292,7 +295,7 @@ describe('the entries the sections iterate', () => {
   })
 
   it('give every entry in the work history a date, a role, a place and its text', () => {
-    expect(incomplete(experience.entries, ['when', 'role', 'place', 'text'])).toEqual([])
+    expect(incomplete(experience.entries, ['year', 'short', 'when', 'role', 'place', 'text'])).toEqual([])
   })
 
   it('publish an address the form would accept from a visitor', () => {
