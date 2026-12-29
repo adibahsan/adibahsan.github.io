@@ -1,0 +1,11 @@
+/* PROTOTYPE */
+.proto-lens { --x: 62%; --y: 50%; --r: clamp(46px, 9vw, 104px); --d: calc(var(--r) * 1.25); cursor: none; }
+.proto-truth { background: #1b2a8f; border-radius: 28px; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle var(--r) at calc(var(--x) - var(--d)) var(--y), #000 98%, transparent), radial-gradient(circle var(--r) at calc(var(--x) + var(--d)) var(--y), #000 98%, transparent);
+  mask-image: radial-gradient(circle var(--r) at calc(var(--x) - var(--d)) var(--y), #000 98%, transparent), radial-gradient(circle var(--r) at calc(var(--x) + var(--d)) var(--y), #000 98%, transparent); }
+.proto-frame { position: absolute; left: var(--x); top: var(--y); width: calc(var(--r) * 5.2); translate: -50% -50%; pointer-events: none; filter: drop-shadow(0 6px 0 rgba(0,0,0,.35)); }
+.proto-lens.is-worn { cursor: auto; }
+.proto-lens.is-worn .proto-truth { -webkit-mask-image: none; mask-image: none; }
+.proto-lens.is-worn .proto-frame { display: none; }
+.proto-part { left: 16px; top: calc(var(--mt) + 12px); user-select: none; }
+@media (min-width: 640px) { .proto-part { left: var(--l); top: var(--t); } }
