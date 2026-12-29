@@ -9,3 +9,7 @@
 .proto-lens.is-worn .proto-frame { display: none; }
 .proto-part { left: 16px; top: calc(var(--mt) + 12px); user-select: none; }
 @media (min-width: 640px) { .proto-part { left: var(--l); top: var(--t); } }
+.proto-range { appearance: none; -webkit-appearance: none; display: block; width: calc(100% - 52px); margin: 0 26px; height: 44px; background: linear-gradient(#141414, #141414) center / 100% 4px no-repeat; cursor: grab; touch-action: pan-y; }
+@media (min-width: 640px) { .proto-range { width: calc(100% - 60px); margin: 0 30px; } }
+.proto-range::-webkit-slider-thumb { -webkit-appearance: none; width: 54px; height: 40px; border: 2px solid #141414; border-radius: 14px; background: #aadf37 radial-gradient(circle, #141414 2px, transparent 2.5px) center / 9px 9px; box-shadow: 0 4px 0 #141414; }
+.proto-range::-moz-range-thumb { width: 50px; height: 36px; border: 2px solid #141414; border-radius: 14px; background: #aadf37; box-shadow: 0 4px 0 #141414; }
