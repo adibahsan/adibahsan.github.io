@@ -9,3 +9,4 @@ The sections are built on the hero's own joke, that AI writes the code and Adib 
 - Where `.scratch/reskin/spec.md` says the visual language is kept, this supersedes it. Its content rules, contract tests and Cutover Readiness bar stand.
 - ADR-0004 stands: the projects are drawn as inline SVG. Each has one drawing with three states instead of three drawings, held as data in `src/content/systems.ts`, which replaces tickets 06 to 08.
 - The hero is still close to its reference, and its mascot is based on Anthropic's character. Both need settling before Cutover.
+- The projects first pinned three cards for over seven screens, and readers felt trapped. They are now cards on a board that open in a drawer: nothing in the section holds the scroll. The alternatives tried are on the branch `prototype/projects-mascot-cue`.

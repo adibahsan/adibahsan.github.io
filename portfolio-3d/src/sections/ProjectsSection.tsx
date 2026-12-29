@@ -1,11 +1,7 @@
-import { useReducedMotion } from 'framer-motion'
-
 import { FadeIn } from '../components/FadeIn'
 import { SectionHeading } from '../components/SectionHeading'
-import { PinnedSystem, StillSystem } from '../components/systems/SystemCard'
+import { SystemBoard } from '../components/systems/SystemBoard'
 import { otherProjects, otherProjectsHeading, projects, sectionIds } from '../content/identity'
-import { systems } from '../content/systems'
-import { useMedia } from '../lib/useMedia'
 
 /**
  * The rest of the work, named rather than drawn.
@@ -60,25 +56,22 @@ function OtherProjects() {
   )
 }
 
-/** Three systems drawn in full, then six more named. Depth is what a reader takes away. */
+/** Three systems to open, then six more named. Depth is there for whoever wants it. */
 export function ProjectsSection() {
-  const still = useReducedMotion()
-  const roomToPin = useMedia('(min-width: 1024px) and (min-height: 740px)')
-  const Card = roomToPin && !still ? PinnedSystem : StillSystem
+  const [lead, rest] = projects.heading
 
   return (
     <section id={sectionIds.projects} className="pt-28 md:pt-40">
-      <div className="px-5 text-center">
-        <SectionHeading>{projects.heading}</SectionHeading>
-        <FadeIn as="p" delay={0.1} className="mb-10 mt-5 text-[17px] text-muted md:mb-6">
-          {projects.intro}
-        </FadeIn>
-      </div>
-      {/* The cards pin inside this box and nowhere else, so the list below waits for the last. */}
-      <div>
-        {systems.map((system, index) => (
-          <Card key={system.name} system={system} index={index} total={systems.length} />
-        ))}
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-10">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5 px-1">
+          <FadeIn as="h2" className="display text-[clamp(2.25rem,5.4vw,4.75rem)]">
+            {lead} <span className="text-quiet">{rest}</span>
+          </FadeIn>
+          <FadeIn as="p" delay={0.1} className="max-w-[34ch] leading-relaxed text-muted">
+            {projects.intro}
+          </FadeIn>
+        </div>
+        <SystemBoard />
       </div>
       <OtherProjects />
     </section>

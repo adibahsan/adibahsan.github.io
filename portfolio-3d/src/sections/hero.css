@@ -498,27 +498,41 @@
   }
 }
 
-.hero-hint {
+/* ---- The way on. Only the arrow moves: a button that bobs is hard to hit. */
+.hero-cue {
   position: absolute;
-  bottom: 22px;
-  left: 50%;
-  z-index: 6;
-  width: 1px;
-  height: 34px;
-  background: linear-gradient(var(--muted), transparent);
-  transform-origin: top;
-  animation: hero-hint 2s var(--ease) infinite;
+  inset: auto 0 18px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  margin-inline: auto;
+  padding: 4px 14px;
+  font: 400 34px/1 'Reenie Beanie', cursive;
+  color: var(--brand);
+  background: radial-gradient(closest-side, #fff 70%, transparent);
+  rotate: -2deg;
 }
-@keyframes hero-hint {
-  0% {
-    transform: scaleY(0);
-  }
+.hero-cue:not([data-shown]) {
+  visibility: hidden;
+}
+.hero-cue[data-shown] {
+  animation: hero-write 0.75s cubic-bezier(0.4, 0.1, 0.5, 1) both;
+}
+.hero-cue svg {
+  width: 32px;
+  height: 40px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: hero-beckon 1.6s ease-in-out infinite;
+}
+@keyframes hero-beckon {
   50% {
-    transform: scaleY(1);
-  }
-  100% {
-    transform: scaleY(1);
-    clip-path: inset(100% 0 0);
+    transform: translateY(6px);
   }
 }
 
@@ -553,6 +567,10 @@
   }
 }
 @media (max-width: 760px) {
+  .hero-cue {
+    bottom: 10px;
+    font-size: 28px;
+  }
   .hero {
     /* Clear of the nav's second row. */
     --top: max(12svh + 52px, 140px);
@@ -601,8 +619,5 @@
   .hero *::before {
     animation: none !important;
     transition: none !important;
-  }
-  .hero-hint {
-    display: none;
   }
 }
