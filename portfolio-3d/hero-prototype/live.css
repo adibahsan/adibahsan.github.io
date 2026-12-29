@@ -1,0 +1,36 @@
+/* PROTOTYPE. Beanie, lines knitted into the cuff, and eyes with nothing in front of them. On top of hero.css. */
+.hero{height:540vh}
+.layer>canvas.eyes{inset:auto;left:26.4286%;top:53.4111%;width:44.2857%;height:15.8601%;opacity:calc(.8 + .2*var(--m,0))}
+.lens-tint{inset:58% 0 31.4%;background:linear-gradient(180deg,rgba(48,108,255,.40),rgba(84,150,255,.28) 34%,rgba(150,198,255,.2) 72%,rgba(205,228,255,.12))}
+@media(max-width:760px){.hi{left:48%;top:80%}}
+.hat{position:absolute;inset:0;transform-origin:47% 42%;filter:drop-shadow(0 calc(var(--bs,6)*1px) calc(var(--bb,10)*1px) rgba(0,0,0,var(--bo,.35)));transition:translate .45s var(--spring),rotate .45s var(--spring)}
+.hat>img{position:absolute;inset:0;width:100%;height:100%}
+.hat>.mascot{inset:auto;left:39.2%;top:29.5%;width:17.4%;height:auto;transform-origin:50% 90%;animation:fume 4.6s linear 5s infinite}
+.beanie:has(.hit:hover) .mascot{animation:fume .9s linear infinite}
+@keyframes fume{0%,72%,100%{transform:none}75%,81%,87%,93%{transform:translate(-3%,-2%) rotate(-4deg) scale(1.05)}78%,84%,90%,96%{transform:translate(3%,0) rotate(4deg) scale(1.05)}}
+.hat>canvas{position:absolute;left:16.4286%;top:39.6501%;width:62.5%;height:13.411%}
+@media(hover:hover){.beanie:has(.hit:hover) .hat{translate:0 -1.6%;rotate:-2deg}}
+/* What it is thinking, said where the greeting was. */
+.say{position:absolute;left:82%;top:51%;z-index:6;margin:0;padding:11px 18px 12px;border-radius:22px 22px 22px 6px;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);font:500 clamp(15px,1.1vw,20px)/1.3 var(--mono);font-variant-ligatures:none;white-space:nowrap;rotate:3deg;transform-origin:0 100%;opacity:0;scale:.5;visibility:hidden;transition:opacity .2s,scale .4s var(--spring),visibility 0s .3s}
+.say.on{opacity:1;scale:1;visibility:visible;transition:opacity .2s,scale .4s var(--spring)}
+.say i{font-style:normal;color:var(--brand);display:inline-block;margin-right:.5em;animation:tick 1.1s steps(1) infinite}
+@keyframes tick{0%{transform:none}33%{transform:scale(.7) rotate(30deg)}66%{transform:scale(1.15) rotate(60deg)}}
+@media(max-width:1000px){.say{left:50%;top:97%;translate:-50% 0;rotate:-1deg;border-radius:22px;transform-origin:50% 0}}
+
+/* The opening: nothing on the head until the hat drops, and nothing beside it until the face looks there. */
+.stage{transition:opacity .2s}
+.intro .stage{opacity:0}
+.spin{background-image:url(assets/beanie-spin-solid.webp)}
+.wait{opacity:0!important;animation:none!important;pointer-events:none}
+.hi{animation-delay:0s}
+.stage.front{z-index:8}
+/* The white that hides the curls only works where there are curls, never over the headline. */
+.wipe{position:absolute;inset:0;z-index:2;clip-path:inset(24.5% -30% 0)}
+.eraser::before{content:"";position:absolute;left:0;right:0;bottom:76%;height:70%;background:#fff}
+.hand.write{animation:write .75s cubic-bezier(.4,.1,.5,1) both}
+.hand.write path{stroke-dasharray:170;animation:arrow .45s ease-out .6s both}
+.hand.write .tip{animation:arrow .3s ease-out .85s both}
+@keyframes write{from{clip-path:inset(-30% 100% -60% -10%)}to{clip-path:inset(-30% -20% -60% -10%)}}
+@keyframes arrow{from{stroke-dashoffset:170}to{stroke-dashoffset:0}}
+@media(max-width:760px){.hand{top:103%}.say{top:99%}}
+@media(max-width:560px){.copy-b h2{font-size:min(8.6vw,40px)}}
