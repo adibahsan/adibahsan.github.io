@@ -1,14 +1,13 @@
 # Portfolio
 
-Personal developer portfolio site for Adib Ahsan Chowdhury, served at adibahsan.github.io until
-Cutover moves it to adibahsan.dev.
+Personal developer portfolio site for Adib Ahsan Chowdhury, served at adibahsan.dev.
 
 ## Language
 
 ### Apps
 
 **Live Portfolio**:
-The site currently served in production from GitHub Pages — Create React App under `portfolio-react/`.
+The site production served until Cutover: Create React App under `portfolio-react/`. Archived. The name is historical, it is no longer live.
 _Avoid_: old portfolio, CRA site (as a product name), root CRA
 
 **Next Portfolio**:
@@ -26,7 +25,7 @@ Each app lives in its own subdirectory — `portfolio-react/`, `portfolio-next/`
 _Avoid_: monorepo (unless discussing tooling), Repo Root promotion
 
 **Production Role**:
-What an app currently serves. The Live Portfolio holds it until Cutover hands it to the 3D Portfolio; after that `portfolio-react/` is replaced at its old address by a redirect and survives only as a git archive, and the Next Portfolio never holds one.
+What an app currently serves. The 3D Portfolio holds it, at adibahsan.dev on GitHub Pages (ADR-0006). The Live Portfolio held it until Cutover and survives only as a git archive; the Next Portfolio never held one.
 _Avoid_: deployed (as a role), active app, fallback archive (portfolio-react stops being served, not just demoted)
 
 ### Succession
@@ -72,5 +71,5 @@ Build the 3D Portfolio from the supplied design, Placeholder Identity retained, 
 _Avoid_: the 3D effort (there are two)
 
 **Reskin**:
-Take the 3D Portfolio to Cutover Readiness and cut over to adibahsan.dev. Status: specced, not started.
+Take the 3D Portfolio to Cutover Readiness and cut over to adibahsan.dev. Status: cut over; served at adibahsan.dev.
 _Avoid_: Reskin (as a bar — it is the route, Cutover Readiness is the bar)
