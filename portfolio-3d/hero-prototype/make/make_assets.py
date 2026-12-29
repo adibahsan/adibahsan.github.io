@@ -9,7 +9,7 @@ from scipy import ndimage as nd
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / 'assets'
-SRC = HERE.parent.parent / 'src/assets/portrait.png'
+SRC = HERE / 'portrait.png'
 W, H = 1120, 1715
 rng = np.random.default_rng(7)
 
@@ -44,11 +44,23 @@ def head(fringe=0):
     low = np.clip((yy - 1505) / 110, 0, 1)
     fade = np.clip((1665 - yy) / 190, 0, 1) * (1 - low + low * clump * 1.5)
     tone = t * alpha * keep * fade
+    tone = np.maximum(tone, lit_ear(lum, alpha))
     dark, cov = curls(fringe)
     # A soft shadow where the fringe sits on the forehead.
     shade = nd.shift(nd.gaussian_filter(cov, 11), (16, -5)) * (1 - cov) * alpha * .55
     tone = np.clip(tone + shade, 0, 1)
     return np.clip(tone * (1 - cov) + dark * cov, 0, 1)
+
+def lit_ear(lum, alpha):
+    """The ear on the bright side. The curve above takes it to white, and on a white page it is gone,
+    so it gets its own exposure from the same photo, and a shaded rim to stand clear of the page."""
+    ear = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(ear).polygon([(838, 975), (900, 975), (900, 1090), (884, 1160), (872, 1220), (846, 1250), (818, 1244), (826, 1120), (838, 1050)], fill=255)
+    ear = nd.gaussian_filter(np.asarray(ear) / 255., 3)
+    soft = nd.gaussian_filter(lum, 2.6)
+    form = np.clip((.90 - soft) / .50, 0, 1) ** .9
+    rim = np.exp(-(nd.distance_transform_edt(alpha > .5) / 7.5) ** 2)
+    return np.clip(.10 + .95 * form + .62 * rim, 0, .97) * ear * (alpha > .5)
 
 def curls(fringe=0):
     """Curly hair, drawn lock by lock. Returns its darkness and its coverage."""
