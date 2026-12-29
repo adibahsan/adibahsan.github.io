@@ -3,7 +3,27 @@
 For whoever picks this up next. The page to look at is `live.html`; `index.html` (first copy, beanie) and `cap.html`
 (token cap) are earlier variations.
 
-## Run it
+## Now in the real app
+
+`live.html` has been rebuilt in React and TypeScript in `portfolio-3d/src`. Change it there; this folder is kept for the
+artwork scripts and for comparison. Run `pnpm dev` in `portfolio-3d/`.
+
+| To change | Edit |
+| --- | --- |
+| All words: headline, hat lines, badge, thoughts, drifting terms, menu | `hero` and `navItems` in `src/content/identity.ts` |
+| Expressions on scroll and on load | `src/lib/hero/acting.ts` |
+| How the hat lands; letters in the knit font | `src/lib/hero/landing.ts`; `src/lib/hero/knit.ts` |
+| What moves when | `src/lib/hero/stage.ts` |
+| Looks and sizes | `src/sections/hero.css`, `src/components/site-nav.css` |
+| The three project drawings | `src/content/systems.ts` |
+
+The rest of the page follows the hero's look: see `docs/adr/0005-one-light-visual-language.md`.
+
+Changed from the prototype: the menu goes to the real sections, the drifting terms are from Adib's own work, the dark
+page slides up over the face as it looks down, and speed no longer depends on the screen's refresh rate.
+Checked in Chromium and WebKit, 320 to 1920 wide. Not checked: Firefox, a real phone, a real 120 Hz screen.
+
+## Run the prototype
 
 From `portfolio-3d/`: `pnpm install`, then `pnpm vite --port 5199`, then http://localhost:5199/hero-prototype/live.html.
 It is plain HTML, CSS and JS, so any static server works too.
@@ -39,8 +59,6 @@ Not checked: Safari, Firefox, a real phone, 120 Hz screens. There are no automat
 
 ## Open
 
-1. The menu still has the reference's labels (Process, Growth, AI, Work, Play, Contact) and they go nowhere.
-2. The layout is still very close to deckerj.com. Make it Adib's own before it goes live.
-3. The mascot is based on Anthropic's character. Check their brand rules before it goes live.
-4. The rest of the page: nothing below the hero exists here.
-5. Rebuild in React and TypeScript inside `portfolio-3d/src` rather than shipping this code.
+1. The layout is still close to deckerj.com. Make it Adib's own before it goes live.
+2. The mascot is based on Anthropic's character. Check their brand rules before it goes live.
+3. The contact form has only been tested with its server faked.

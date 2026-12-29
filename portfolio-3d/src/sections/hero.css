@@ -1,0 +1,608 @@
+/*
+ * The hero. Written as a stylesheet rather than utilities: most of it is
+ * keyframes, layered artwork and values `lib/hero/stage.ts` drives by name.
+ *
+ * Heights are in `svh` so a phone's address bar sliding away resizes nothing.
+ */
+.hero {
+  --ink: #141414;
+  --muted: #6b6b66;
+  --brand: #1f3dff;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --h1: clamp(36px, 4vw, 62px);
+  --top: calc(12svh + 52px);
+  /* The artwork is 1120 x 1715. */
+  --stage-h: min(76svh, 110vw);
+  --stage-w: calc(var(--stage-h) * 1120 / 1715);
+  position: relative;
+  height: 540svh;
+  background: theme('colors.paper');
+  color: var(--ink);
+  font: 400 16px/1.5 Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.hero :focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
+}
+.hero-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* ---- Words */
+.hero-display {
+  font-family: var(--display);
+  font-variation-settings: 'opsz' 36;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.hero-quiet {
+  color: #8c8c87;
+}
+.hero-copy {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 6;
+  padding: 0 20px;
+  text-align: center;
+  pointer-events: none;
+}
+.hero-headline {
+  top: var(--top);
+}
+.hero-headline h1 {
+  font-size: var(--h1);
+}
+.hero-headline p {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--muted);
+  text-wrap: balance;
+  animation: hero-rise 1s var(--ease) 0.5s both;
+}
+.hero-reveal {
+  top: 15svh;
+  opacity: 0;
+}
+.hero-reveal h2 {
+  font-size: clamp(40px, 5.4vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+}
+.hero-word {
+  display: inline-block;
+  animation: hero-word 0.9s var(--ease) both;
+}
+@keyframes hero-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em) rotate(2deg);
+    filter: blur(6px);
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* ---- Terms drifting out from behind the head */
+.hero-terms {
+  --clearing: radial-gradient(
+    ellipse min(22vw, 46svh) 36svh at 50% 59%,
+    transparent 62%,
+    rgba(0, 0, 0, 0.35) 80%,
+    #000 100%
+  );
+  position: absolute;
+  inset: -4%;
+  pointer-events: none;
+  -webkit-mask-image: var(--clearing);
+  mask-image: var(--clearing);
+}
+.hero-term-layer {
+  position: absolute;
+  inset: 0;
+}
+.hero-term-layer span {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-variant-ligatures: none;
+  opacity: 0;
+  animation: hero-drift 12s cubic-bezier(0.16, 0.55, 0.32, 1) infinite both;
+}
+.hero-term-layer .is-symbol {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 300;
+}
+@keyframes hero-drift {
+  0% {
+    transform: translate(-50%, -50%) scale(0.55);
+    opacity: 0;
+    filter: blur(5px);
+  }
+  28% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(1.12) rotate(var(--turn));
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+/* ---- The head and what is on it */
+.hero-stage {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top) + var(--h1) * 1.96 + 64px - var(--stage-h) * 0.26);
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform: translateX(-50%);
+  z-index: 2;
+  transition: opacity 0.2s;
+}
+/* Nothing on show until the pictures are in. */
+.hero-stage[data-waiting] {
+  opacity: 0;
+}
+/* The hat falls in front of the headline. */
+.hero-stage[data-front] {
+  z-index: 8;
+}
+.hero-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 62%;
+  will-change: transform;
+}
+.hero-layer > img,
+.hero-layer > canvas,
+.hero-frame,
+.hero-hat > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The portrait starts as characters and clears to the dotted picture: --clear, 0 to 1. */
+.hero-layer[data-characters] > img {
+  opacity: calc(0.72 + 0.28 * var(--clear, 0));
+}
+.hero-layer[data-characters] > canvas {
+  opacity: calc(1 - var(--clear, 0) * var(--clear, 0));
+}
+.hero-layer > canvas.hero-eyes {
+  inset: auto;
+  left: 26.4286%;
+  top: 53.4111%;
+  width: 44.2857%;
+  height: 15.8601%;
+  opacity: calc(0.8 + 0.2 * var(--clear, 0));
+}
+.hero-head {
+  z-index: 1;
+}
+.hero-glasses {
+  z-index: 3;
+}
+.hero-beanie {
+  z-index: 4;
+}
+/* The white that hides the curls works only where there are curls, never over the headline. */
+.hero-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: inset(24.5% -30% 0);
+  pointer-events: none;
+}
+.hero-eraser::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 76%;
+  height: 70%;
+  background: theme('colors.paper');
+}
+.hero-frame {
+  filter: drop-shadow(0 var(--shadow-y, 4px) var(--shadow-blur, 5px) rgba(0, 0, 0, var(--shadow-alpha, 0.28)));
+}
+.hero-lens {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  clip-path: url(#hero-lenses);
+}
+.hero-lens-scene {
+  position: absolute;
+  inset: 0;
+  background: theme('colors.paper');
+  transform-origin: 50% 62%;
+}
+.hero-lens-tint {
+  position: absolute;
+  inset: 58% 0 31.4%;
+  mix-blend-mode: multiply;
+  background: linear-gradient(
+    180deg,
+    rgba(48, 108, 255, 0.4),
+    rgba(84, 150, 255, 0.28) 34%,
+    rgba(150, 198, 255, 0.2) 72%,
+    rgba(205, 228, 255, 0.12)
+  );
+}
+.hero-hat {
+  position: absolute;
+  inset: 0;
+  transform-origin: 47% 42%;
+  filter: drop-shadow(0 var(--shadow-y, 6px) var(--shadow-blur, 10px) rgba(0, 0, 0, var(--shadow-alpha, 0.35)));
+  transition: translate 0.45s var(--spring), rotate 0.45s var(--spring);
+}
+.hero-hat > img.hero-mascot {
+  inset: auto;
+  left: 39.2%;
+  top: 29.5%;
+  width: 17.4%;
+  height: auto;
+  transform-origin: 50% 90%;
+  animation: hero-fume 4.6s linear 5s infinite;
+}
+.hero-hat > canvas {
+  position: absolute;
+  left: 16.4286%;
+  top: 39.6501%;
+  width: 62.5%;
+  height: 13.411%;
+}
+.hero-hat-button {
+  position: absolute;
+  left: 16%;
+  top: 28%;
+  width: 64%;
+  height: 24%;
+  border-radius: 45% 45% 12% 12%;
+}
+@media (hover: hover) {
+  .hero-beanie:has(.hero-hat-button:hover) .hero-hat {
+    translate: 0 -1.6%;
+    rotate: -2deg;
+  }
+  .hero-beanie:has(.hero-hat-button:hover) .hero-mascot {
+    animation: hero-fume 0.9s linear infinite;
+  }
+}
+@keyframes hero-fume {
+  0%, 72%, 100% {
+    transform: none;
+  }
+  75%, 81%, 87%, 93% {
+    transform: translate(-3%, -2%) rotate(-4deg) scale(1.05);
+  }
+  78%, 84%, 90%, 96% {
+    transform: translate(3%, 0) rotate(4deg) scale(1.05);
+  }
+}
+
+/* ---- The badge, on the right */
+.hero-badge-place {
+  position: absolute;
+  left: 80%;
+  top: 53%;
+  z-index: 6;
+}
+.hero-stage[data-badge='wait'] .hero-badge-place,
+.hero-stage[data-handwriting='wait'] .hero-handwriting {
+  opacity: 0 !important;
+  visibility: hidden;
+}
+.hero-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 22px;
+  border: 2px solid var(--ink);
+  border-radius: 26px 26px 26px 6px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+  font: 700 21px/1 var(--display);
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  rotate: 5deg;
+  transform-origin: 0 100%;
+  user-select: none;
+}
+.hero-stage[data-badge='on'] .hero-badge {
+  animation: hero-pop 0.7s var(--spring) both;
+}
+.hero-badge.is-copied {
+  background: #aadf37;
+}
+.hero-badge-text {
+  display: inline-block;
+}
+.hero-badge-text.is-new {
+  animation: hero-swap 0.42s var(--spring);
+}
+.hero-wave {
+  width: auto;
+  height: 64px;
+  margin: -26px -34px -14px 2px;
+  transform-origin: 60% 90%;
+  animation: hero-wave 2.4s ease-in-out 1.1s infinite;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.16)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.1));
+}
+.hero-badge:hover .hero-wave {
+  animation-duration: 0.9s;
+}
+.hero-badge.is-wild .hero-wave {
+  animation: hero-wave 0.5s ease-in-out infinite;
+}
+.hero-note {
+  position: absolute;
+  left: 14px;
+  top: calc(100% + 10px);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: 0;
+  opacity: 0;
+  translate: 0 -6px;
+  transition: opacity 0.25s, translate 0.45s var(--spring);
+  pointer-events: none;
+}
+.hero-note.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+@keyframes hero-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) translateY(12px);
+  }
+}
+@keyframes hero-swap {
+  from {
+    opacity: 0;
+    transform: translateY(60%) rotate(-4deg);
+  }
+}
+@keyframes hero-wave {
+  0%, 50%, 100% {
+    transform: rotate(0);
+  }
+  8%, 24% {
+    transform: rotate(16deg);
+  }
+  16%, 32% {
+    transform: rotate(-10deg);
+  }
+  40% {
+    transform: rotate(6deg);
+  }
+}
+
+/* ---- What it is thinking, said where the badge was */
+.hero-thought {
+  position: absolute;
+  left: 82%;
+  top: 51%;
+  z-index: 6;
+  padding: 11px 18px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 22px 22px 22px 6px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+  font: 500 clamp(15px, 1.1vw, 20px) / 1.3 var(--mono);
+  font-variant-ligatures: none;
+  white-space: nowrap;
+  rotate: 3deg;
+  transform-origin: 0 100%;
+  opacity: 0;
+  scale: 0.5;
+  visibility: hidden;
+  transition: opacity 0.2s, scale 0.4s var(--spring), visibility 0s 0.3s;
+}
+.hero-thought.is-on {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  transition: opacity 0.2s, scale 0.4s var(--spring);
+}
+.hero-thought i {
+  display: inline-block;
+  margin-right: 0.5em;
+  font-style: normal;
+  color: var(--brand);
+  animation: hero-tick 1.1s steps(1) infinite;
+}
+@keyframes hero-tick {
+  33% {
+    transform: scale(0.7) rotate(30deg);
+  }
+  66% {
+    transform: scale(1.15) rotate(60deg);
+  }
+}
+
+/* ---- The handwriting, on the left */
+.hero-handwriting {
+  position: absolute;
+  right: 92%;
+  top: 50%;
+  z-index: 6;
+  font: 400 clamp(28px, 2.5vw, 38px) / 0.85 'Reenie Beanie', cursive;
+  color: var(--brand);
+  text-align: right;
+  white-space: nowrap;
+  rotate: -5deg;
+}
+.hero-handwriting svg {
+  width: 108px;
+  height: 44px;
+  margin: 2px -14px 0 auto;
+  overflow: visible;
+}
+.hero-handwriting path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-stage[data-handwriting='writing'] .hero-handwriting {
+  animation: hero-write 0.75s cubic-bezier(0.4, 0.1, 0.5, 1) both;
+}
+.hero-stage[data-handwriting='writing'] .hero-handwriting path {
+  stroke-dasharray: 170;
+  animation: hero-stroke 0.45s ease-out 0.6s both;
+}
+.hero-stage[data-handwriting='writing'] .hero-handwriting .is-tip {
+  animation-duration: 0.3s;
+  animation-delay: 0.85s;
+}
+@keyframes hero-write {
+  from {
+    clip-path: inset(-30% 100% -60% -10%);
+  }
+  to {
+    clip-path: inset(-30% -20% -60% -10%);
+  }
+}
+@keyframes hero-stroke {
+  from {
+    stroke-dashoffset: 170;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-hint {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  z-index: 6;
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(var(--muted), transparent);
+  transform-origin: top;
+  animation: hero-hint 2s var(--ease) infinite;
+}
+@keyframes hero-hint {
+  0% {
+    transform: scaleY(0);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(1);
+    clip-path: inset(100% 0 0);
+  }
+}
+
+/* ---- Other sizes */
+@media (min-width: 1600px) {
+  .hero {
+    --h1: clamp(62px, 3.3vw, 84px);
+  }
+  .hero-headline p {
+    font-size: 18px;
+  }
+}
+/* No room beside the head: the words go under it. */
+@media (max-width: 1000px) {
+  .hero-handwriting {
+    inset: 94% 0 auto;
+    text-align: center;
+    font-size: 36px;
+    rotate: -4deg;
+  }
+  .hero-handwriting-aside,
+  .hero-handwriting svg {
+    display: none;
+  }
+  .hero-thought {
+    left: 50%;
+    top: 97%;
+    translate: -50% 0;
+    rotate: -1deg;
+    border-radius: 22px;
+    transform-origin: 50% 0;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    /* Clear of the nav's second row. */
+    --top: max(12svh + 52px, 140px);
+  }
+  .hero-badge-place {
+    left: 48%;
+    top: 80%;
+  }
+  .hero-badge {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+  .hero-wave {
+    height: 50px;
+    margin: -20px -26px -12px 0;
+  }
+  .hero-handwriting {
+    top: 103%;
+  }
+  .hero-thought {
+    top: 99%;
+  }
+  .hero-terms {
+    --clearing: radial-gradient(
+      ellipse 48vw 24svh at 50% 58%,
+      transparent 70%,
+      rgba(0, 0, 0, 0.35) 86%,
+      #000 100%
+    );
+  }
+}
+@media (max-width: 560px) {
+  .hero {
+    --h1: min(8.4vw, 36px);
+  }
+  .hero-headline h1 {
+    letter-spacing: -0.03em;
+  }
+  .hero-reveal h2 {
+    font-size: min(8vw, 40px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero *,
+  .hero *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  .hero-hint {
+    display: none;
+  }
+}
